@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPIT AgileWorkFlow — Home (Projects)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 1.2rem; font-weight: 700; }
+    .brand a { color: var(--text); text-decoration: none; }
+    .brand span { font-size: 0.85rem; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar select, .toolbar input {
+      width: auto;
+      min-width: 155px;
+      padding: 6px 10px;
+      font-size: 0.83rem;
+    }
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 0.875rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+    button:hover, .btn:hover { background: var(--surface-alt); }
+    button.primary, .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover, .btn.primary:hover { background: var(--primary-hover); }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    button.danger:hover { background: #fee2e2; }
+    button.sm, .btn.sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .container { max-width: 1200px; margin: 22px auto; padding: 0 20px 64px; }
+    .grid-2 { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-top: 6px; }
+    .card-title a { color: var(--text); text-decoration: none; }
+    .card-title a:hover { color: var(--primary); text-decoration: underline; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    tr:hover td { background: #fafcff; }
+    .id-link {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+    .id-link:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .proj-name-link {
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .proj-name-link:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .badge.status-Done, .badge.status-Completed { background: #dcfce7; color: #166534; }
+    .badge.status-In\ Progress, .badge.status-In\ Review, .badge.status-Active { background: #dbeafe; color: #1e40af; }
+    .badge.status-Blocked, .badge.status-On\ Hold { background: #fee2e2; color: #991b1b; }
+    .badge.status-Won't\ Do, .badge.status-Duplicate { background: #f1f5f9; color: #475569; }
+    .badge.prio-High, .badge.prio-Critical { background: #ffedd5; color: #9a3412; }
+
+    .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+    .form-grid { display: grid; gap: 10px; margin-top: 10px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-row > * { flex: 1 1 140px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      z-index: 50;
+      display: none;
+    }
+    .chart-wrap {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcff;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1><a href="/">KPIT AgileWorkFlow</a></h1>
+      <span>Projects</span>
+    </div>
+    <div class="toolbar">
+      <select id="allProjectsSelect" aria-label="AllProjects" title="AllProjects" onchange="onProjectDropdownChange()">
+        <option value="">AllProjects</option>
+      </select>
+      <select id="allStoriesStatusSelect" aria-label="AllStoriesStatus" title="AllStoriesStatus" onchange="onStoriesStatusChange()">
+        <option value="">AllStoriesStatus</option>
+        <option value="Backlog">Backlog</option>
+        <option value="In Progress">In Progress</option>
+        <option value="In Review">In Review</option>
+        <option value="Done">Done</option>
+      </select>
+      <select id="allTasksStatusSelect" aria-label="AllTasksStatus" title="AllTasksStatus" onchange="onTasksFilterChange()">
+        <option value="">AllTasksStatus</option>
+        <option value="Todo">Todo</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Blocked">Blocked</option>
+        <option value="Done">Done</option>
+        <option value="Won't Do">Won't Do</option>
+        <option value="Duplicate">Duplicate</option>
+      </select>
+      <input
+        type="search"
+        id="filterAssigneeInput"
+        placeholder="Filter Assignee..."
+        aria-label="Filter Assignee"
+        title="Filter Assignee"
+        oninput="onTasksFilterChange()"
+      />
+      <button class="primary" onclick="toggleNewProject()">+ New Project</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="newProjectPanel" class="card" style="display:none;">
+      <h3>Create Project</h3>
+      <form class="form-grid" onsubmit="createProject(event)">
+        <input id="projName" placeholder="Project Name *" required />
+        <textarea id="projDesc" rows="2" placeholder="Description"></textarea>
+        <div class="form-row">
+          <button type="submit" class="primary">Save Project</button>
+          <button type="button" onclick="toggleNewProject()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="grid-2">
+      <main>
+        <div class="card">
+          <div class="card-top" style="margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:1.1rem;">Projects</h2>
+              <p class="meta">Click a <strong>Project Name</strong> or <strong>Project ID</strong> to open project details in a new page. A project can be deleted only when it has 0 stories.</p>
+            </div>
+          </div>
+          <div id="projectsList">Loading projects...</div>
+        </div>
+
+        <div id="filteredStoriesCard" class="card" style="display:none;">
+          <div class="card-top" style="margin-bottom:12px;">
+            <div>
+              <h2 id="filteredStoriesHeading" style="font-size:1.05rem;">Filtered Stories</h2>
+              <p class="meta">Stories matching selected status filter.</p>
+            </div>
+            <button class="sm" onclick="clearStoryFilter()">Clear</button>
+          </div>
+          <div id="filteredStoriesList"></div>
+        </div>
+
+        <div id="filteredTasksCard" class="card" style="display:none;">
+          <div class="card-top" style="margin-bottom:12px;">
+            <div>
+              <h2 id="filteredTasksHeading" style="font-size:1.05rem;">Filtered Tasks</h2>
+              <p class="meta">Tasks matching selected task status and/or assignee filter.</p>
+            </div>
+            <button class="sm" onclick="clearTaskFilters()">Clear</button>
+          </div>
+          <div id="filteredTasksList"></div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="card">
+          <h3>Burndown Chart</h3>
+          <p class="meta">Generates sprint burndown data in a background thread and plots a Line chart.</p>
+          <label style="font-size:0.82rem; display:flex; align-items:center; gap:6px; margin-top:10px;">
+            <input type="checkbox" id="simFailure" style="width:auto;" /> Simulate transient failure &amp; retry
+          </label>
+          <div style="margin-top:10px;">
+            <button class="primary" onclick="startReportJob()">Report</button>
+          </div>
+          <div id="jobStatusBox" class="meta" style="margin-top:10px;">No report generated yet.</div>
+          <div id="burndownChartBox" class="chart-wrap" style="display:none;">
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#94a3b8;"></i>Ideal Remaining Points</span>
+              <span><i class="legend-dot" style="background:#2563eb;"></i>Actual Remaining Points</span>
+            </div>
+            <canvas id="burndownCanvas" width="440" height="240" style="width:100%; height:auto;"></canvas>
+            <div id="burndownSummary" class="meta" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let allProjectsCache = [];
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = isError ? "#991b1b" : "#0f172a";
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function api(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function toggleNewProject() {
+      const panel = document.getElementById("newProjectPanel");
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    }
+
+    function populateProjectsDropdown(projects) {
+      const select = document.getElementById("allProjectsSelect");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">AllProjects</option>` +
+        projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+      if (currentVal && projects.some(p => String(p.id) === String(currentVal))) {
+        select.value = currentVal;
+      }
+    }
+
+    function onProjectDropdownChange() {
+      const selectedId = document.getElementById("allProjectsSelect").value;
+      if (!selectedId) {
+        renderProjects(allProjectsCache);
+      } else {
+        const filtered = allProjectsCache.filter(p => String(p.id) === String(selectedId));
+        renderProjects(filtered);
+      }
+      if (document.getElementById("allStoriesStatusSelect").value) {
+        onStoriesStatusChange();
+      }
+      if (document.getElementById("allTasksStatusSelect").value || document.getElementById("filterAssigneeInput").value.trim()) {
+        onTasksFilterChange();
+      }
+    }
+
+    async function loadProjects() {
+      try {
+        const data = await api("/api/projects");
+        allProjectsCache = data.projects || [];
+        populateProjectsDropdown(allProjectsCache);
+        onProjectDropdownChange();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderProjects(projects) {
+      const container = document.getElementById("projectsList");
+      if (!projects.length) {
+        container.innerHTML = `<p class="meta">No projects found. Click "+ New Project" to create one.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Project ID</th>
+                <th>Project Name</th>
+                <th>Status</th>
+                <th>Description</th>
+                <th>Stories</th>
+                <th>Tasks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${projects.map(p => `
+                <tr>
+                  <td>
+                    <a class="id-link" href="/projects/${p.id}" target="_blank" rel="noopener noreferrer" title="Open Project #${p.id} in new page">#${p.id}</a>
+                  </td>
+                  <td>
+                    <a class="proj-name-link" href="/projects/${p.id}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>
+                  </td>
+                  <td><span class="badge status-${escapeHtml(p.status)}">${escapeHtml(p.status)}</span></td>
+                  <td style="color:var(--muted);">${escapeHtml(p.description || "No description")}</td>
+                  <td><span class="badge">${p.story_count ?? 0}</span></td>
+                  <td><span class="badge">${p.task_count ?? 0}</span></td>
+                  <td>
+                    <button
+                      class="danger sm"
+                      onclick="deleteProject(${p.id}, ${p.story_count ?? 0})"
+                      ${(p.story_count ?? 0) > 0 ? 'title="Delete all stories in this project first"' : ''}
+                    >Delete</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function onStoriesStatusChange() {
+      const status = document.getElementById("allStoriesStatusSelect").value;
+      const projectId = document.getElementById("allProjectsSelect").value;
+      const card = document.getElementById("filteredStoriesCard");
+      const list = document.getElementById("filteredStoriesList");
+      const heading = document.getElementById("filteredStoriesHeading");
+
+      if (!status) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      heading.textContent = `Stories — Status: ${status}`;
+      list.innerHTML = `<p class="meta">Loading stories...</p>`;
+
+      try {
+        const params = new URLSearchParams({ status });
+        if (projectId) params.set("project_id", projectId);
+        const data = await api(`/api/stories?${params.toString()}`);
+        const stories = data.stories || [];
+        if (!stories.length) {
+          list.innerHTML = `<p class="meta">No stories found with status "${escapeHtml(status)}".</p>`;
+          return;
+        }
+        list.innerHTML = `
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Story ID</th>
+                  <th>Title</th>
+                  <th>Project</th>
+                  <th>Status</th>
+                  <th>Points</th>
+                  <th>Assignee</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${stories.map(s => `
+                  <tr>
+                    <td><a class="id-link" href="/stories/${s.id}">#${s.id}</a></td>
+                    <td><a class="proj-name-link" href="/stories/${s.id}">${escapeHtml(s.title)}</a></td>
+                    <td><a href="/projects/${s.project_id}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.project_name)}</a></td>
+                    <td><span class="badge status-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span></td>
+                    <td><span class="badge">${s.story_points} pts</span></td>
+                    <td>${escapeHtml(s.assignee)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function clearStoryFilter() {
+      document.getElementById("allStoriesStatusSelect").value = "";
+      document.getElementById("filteredStoriesCard").style.display = "none";
+    }
+
+    async function onTasksFilterChange() {
+      const status = document.getElementById("allTasksStatusSelect").value;
+      const assignee = document.getElementById("filterAssigneeInput").value.trim();
+      const projectId = document.getElementById("allProjectsSelect").value;
+      const card = document.getElementById("filteredTasksCard");
+      const list = document.getElementById("filteredTasksList");
+      const heading = document.getElementById("filteredTasksHeading");
+
+      if (!status && !assignee) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      const parts = [];
+      if (status) parts.push(`Status: ${status}`);
+      if (assignee) parts.push(`Assignee: "${assignee}"`);
+      heading.textContent = `Tasks (${parts.join(" • ")})`;
+      list.innerHTML = `<p class="meta">Loading tasks...</p>`;
+
+      try {
+        const params = new URLSearchParams();
+        if (status) params.set("status", status);
+        if (assignee) params.set("assignee", assignee);
+        if (projectId) params.set("project_id", projectId);
+
+        const data = await api(`/api/tasks?${params.toString()}`);
+        const tasks = data.tasks || [];
+        if (!tasks.length) {
+          list.innerHTML = `<p class="meta">No tasks match the selected filters.</p>`;
+          return;
+        }
+        list.innerHTML = `
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task ID</th>
+                  <th>Task Title</th>
+                  <th>Story</th>
+                  <th>Project</th>
+                  <th>Status</th>
+                  <th>Assignee</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tasks.map(t => `
+                  <tr>
+                    <td><a class="id-link" href="/tasks/${t.id}">#${t.id}</a></td>
+                    <td><a class="proj-name-link" href="/tasks/${t.id}">${escapeHtml(t.title)}</a></td>
+                    <td><a href="/stories/${t.story_id}">${escapeHtml(t.story_title)}</a></td>
+                    <td><a href="/projects/${t.project_id}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.project_name)}</a></td>
+                    <td><span class="badge status-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
+                    <td><strong>${escapeHtml(t.assignee)}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function clearTaskFilters() {
+      document.getElementById("allTasksStatusSelect").value = "";
+      document.getElementById("filterAssigneeInput").value = "";
+      document.getElementById("filteredTasksCard").style.display = "none";
+    }
+
+    async function createProject(e) {
+      e.preventDefault();
+      try {
+        await api("/api/projects", "POST", {
+          name: document.getElementById("projName").value,
+          description: document.getElementById("projDesc").value
+        });
+        e.target.reset();
+        toggleNewProject();
+        showToast("Project created");
+        loadProjects();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteProject(id, storyCount) {
+      if (storyCount > 0) {
+        showToast("Cannot delete project while it has stories. Delete all stories first.", true);
+        return;
+      }
+      if (!confirm("Delete this project?")) return;
+      try {
+        await api(`/api/projects/${id}`, "DELETE");
+        showToast("Project deleted");
+        loadProjects();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderBurndownLineChart(result) {
+      const box = document.getElementById("burndownChartBox");
+      const canvas = document.getElementById("burndownCanvas");
+      const summary = document.getElementById("burndownSummary");
+      box.style.display = "block";
+
+      const burndown = result.burndown || { labels: ["Start", "End"], ideal: [0, 0], actual: [0, 0] };
+      const labels = burndown.labels;
+      const ideal = burndown.ideal;
+      const actual = burndown.actual;
+
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padLeft = 44;
+      const padRight = 18;
+      const padTop = 18;
+      const padBottom = 34;
+      const chartW = W - padLeft - padRight;
+      const chartH = H - padTop - padBottom;
+
+      const maxY = Math.max(5, ...ideal, ...actual);
+      const count = Math.max(labels.length, 2);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px sans-serif";
+      ctx.lineWidth = 1;
+      const yTicks = 4;
+      for (let i = 0; i <= yTicks; i++) {
+        const yVal = Math.round((maxY * (yTicks - i)) / yTicks);
+        const y = padTop + (chartH * i) / yTicks;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+        ctx.fillText(String(yVal), 8, y + 4);
+      }
+
+      labels.forEach((lbl, idx) => {
+        const x = padLeft + (chartW * idx) / (count - 1);
+        ctx.fillStyle = "#64748b";
+        ctx.fillText(lbl, Math.max(2, x - 16), H - 10);
+      });
+
+      function drawSeries(values, color, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        values.forEach((v, idx) => {
+          const x = padLeft + (chartW * idx) / (count - 1);
+          const y = padTop + chartH - (v / maxY) * chartH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        values.forEach((v, idx) => {
+          const x = padLeft + (chartW * idx) / (count - 1);
+          const y = padTop + chartH - (v / maxY) * chartH;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      drawSeries(ideal, "#94a3b8", true);
+      drawSeries(actual, "#2563eb", false);
+
+      summary.innerHTML = `Total Story Points: <strong>${result.total_story_points}</strong> • Remaining Points: <strong>${result.remaining_story_points}</strong>`;
+    }
+
+    async function startReportJob() {
+      const simFailure = document.getElementById("simFailure").checked;
+      const selectedProjectId = document.getElementById("allProjectsSelect").value;
+      const statusBox = document.getElementById("jobStatusBox");
+      const chartBox = document.getElementById("burndownChartBox");
+      chartBox.style.display = "none";
+
+      try {
+        const payload = { simulate_failure: simFailure };
+        if (selectedProjectId) payload.project_id = Number(selectedProjectId);
+
+        const res = await api("/api/reports/generate", "POST", payload);
+        const jobId = res.job.job_id;
+        statusBox.textContent = `Job ${jobId.slice(0, 8)}... queued`;
+
+        const poll = setInterval(async () => {
+          try {
+            const pollRes = await api(`/api/reports/jobs/${jobId}`);
+            const job = pollRes.job;
+            statusBox.textContent = `Status: ${job.status} (Attempt ${job.attempts}/${job.max_attempts})` +
+              (job.last_error ? ` • Last error: ${job.last_error}` : "");
+            if (job.status === "completed") {
+              clearInterval(poll);
+              renderBurndownLineChart(job.result);
+              showToast("Burndown chart report ready");
+            } else if (job.status === "failed") {
+              clearInterval(poll);
+              showToast("Burndown report failed after retries", true);
+            }
+          } catch (err) {
+            clearInterval(poll);
+            showToast(err.message, true);
+          }
+        }, 700);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>

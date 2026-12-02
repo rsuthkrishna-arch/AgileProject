@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPIT AgileWorkFlow — Task Details</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 1.2rem; font-weight: 700; }
+    .brand a { color: var(--text); text-decoration: none; }
+    .breadcrumb {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 0.875rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+    button:hover, .btn:hover { background: var(--surface-alt); }
+    button.primary, .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover, .btn.primary:hover { background: var(--primary-hover); }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    button.danger:hover { background: #fee2e2; }
+    button.sm, .btn.sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .container { max-width: 1120px; margin: 22px auto; padding: 0 20px 64px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .badge.status-Done, .badge.status-Completed { background: #dcfce7; color: #166534; }
+    .badge.status-In\ Progress, .badge.status-In\ Review, .badge.status-Active { background: #dbeafe; color: #1e40af; }
+    .badge.status-Blocked, .badge.status-On\ Hold { background: #fee2e2; color: #991b1b; }
+    .badge.status-Won't\ Do, .badge.status-Duplicate { background: #f1f5f9; color: #475569; }
+    .badge.prio-High, .badge.prio-Critical { background: #ffedd5; color: #9a3412; }
+
+    .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+    .form-grid { display: grid; gap: 10px; margin-top: 10px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-row > * { flex: 1 1 140px; }
+
+    .comment-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fafcff;
+    }
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .comment-body {
+      margin-top: 5px;
+      font-size: 0.9rem;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      z-index: 50;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1><a href="/">KPIT AgileWorkFlow</a></h1>
+      <nav class="breadcrumb">
+        <span>/</span>
+        <a href="/">Projects</a>
+        <span>/</span>
+        <a id="crumbProjectLink" href="/">Project</a>
+        <span>/</span>
+        <a id="crumbStoryLink" href="/">Story</a>
+        <span>/</span>
+        <span id="crumbTask">Task #{{ task_id }}</span>
+      </nav>
+    </div>
+    <div class="toolbar">
+      <a id="backToStoryBtn" class="btn sm" href="/">← Back to Story</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="taskSummaryCard" class="card">Loading task details...</section>
+
+    <section class="card">
+      <h3>Edit Task Details</h3>
+      <form class="form-grid" onsubmit="saveTaskEdits(event)">
+        <div class="form-row">
+          <input id="editTaskTitle" placeholder="Task title *" required />
+          <input id="editTaskAssignee" placeholder="Assignee" />
+          <select id="editTaskPriority">
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+            <option>Critical</option>
+          </select>
+          <select id="editTaskStatus">
+            <option value="Todo">Todo</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Blocked">Blocked</option>
+            <option value="Done">Done</option>
+            <option value="Won't Do">Won't Do</option>
+            <option value="Duplicate">Duplicate</option>
+          </select>
+        </div>
+        <textarea id="editTaskDesc" rows="4" placeholder="Task description & notes"></textarea>
+        <div class="form-row">
+          <button type="submit" class="primary">Save Task Changes</button>
+          <button type="button" class="danger" onclick="deleteCurrentTask()">Delete Task</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="margin-bottom:10px;">
+        <h3>Task Comments (<span id="taskCommentCount">0</span>)</h3>
+        <p class="meta">Track execution notes, blockers, and handoffs specific to this task.</p>
+      </div>
+      <form class="form-grid" onsubmit="addTaskComment(event)">
+        <div class="form-row">
+          <input id="taskCommentAuthor" placeholder="Your name (default: Team Member)" />
+        </div>
+        <textarea id="taskCommentBody" rows="2" placeholder="Add a comment on this task *" required></textarea>
+        <div>
+          <button type="submit" class="primary">Post Comment</button>
+        </div>
+      </form>
+      <div id="taskCommentsList" style="margin-top:14px;">Loading comments...</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = isError ? "#991b1b" : "#0f172a";
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function api(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+    const TASK_ID = {{ task_id }};
+    let currentStoryId = null;
+
+    async function loadTask() {
+      try {
+        const data = await api(`/api/tasks/${TASK_ID}`);
+        const t = data.task;
+        const s = data.story;
+        const p = data.project;
+        currentStoryId = s.id;
+
+        document.title = `KPIT AgileWorkFlow — ${t.title}`;
+        document.getElementById("crumbProjectLink").href = `/projects/${p.id}`;
+        document.getElementById("crumbProjectLink").textContent = `Project #${p.id}: ${p.name}`;
+        document.getElementById("crumbStoryLink").href = `/stories/${s.id}`;
+        document.getElementById("crumbStoryLink").textContent = `Story #${s.id}`;
+        document.getElementById("crumbTask").textContent = `Task #${t.id}`;
+        document.getElementById("backToStoryBtn").href = `/stories/${s.id}`;
+
+        document.getElementById("taskSummaryCard").innerHTML = `
+          <span class="badge">TASK #${t.id}</span>
+          <span class="badge status-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span>
+          <span class="badge prio-${escapeHtml(t.priority)}">${escapeHtml(t.priority)}</span>
+          <h2 style="margin-top:8px;">${escapeHtml(t.title)}</h2>
+          <p class="meta">${escapeHtml(t.description || "No detailed notes for this task.")}</p>
+          <p class="meta">
+            Project: <strong>${escapeHtml(p.name)}</strong> •
+            User Story: <strong>${escapeHtml(s.title)}</strong> •
+            Assignee: <strong>${escapeHtml(t.assignee)}</strong> •
+            Created: <span>${escapeHtml(t.created_at)}</span>
+          </p>
+        `;
+
+        document.getElementById("editTaskTitle").value = t.title;
+        document.getElementById("editTaskAssignee").value = t.assignee;
+        document.getElementById("editTaskPriority").value = t.priority;
+        document.getElementById("editTaskStatus").value = t.status;
+        document.getElementById("editTaskDesc").value = t.description || "";
+
+        await loadTaskComments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadTaskComments() {
+      const container = document.getElementById("taskCommentsList");
+      const countEl = document.getElementById("taskCommentCount");
+      try {
+        const data = await api(`/api/comments?entity_type=task&entity_id=${TASK_ID}`);
+        const comments = data.comments || [];
+        countEl.textContent = String(comments.length);
+        if (!comments.length) {
+          container.innerHTML = `<p class="meta">No comments on this task yet.</p>`;
+          return;
+        }
+        container.innerHTML = comments.map(c => `
+          <div class="comment-item">
+            <div class="comment-header">
+              <span><strong>${escapeHtml(c.author)}</strong> • <span>${escapeHtml(c.created_at)}</span></span>
+              <button class="danger sm" onclick="deleteTaskComment(${c.id})">Delete</button>
+            </div>
+            <div class="comment-body">${escapeHtml(c.body)}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p class="meta">Unable to load comments.</p>`;
+        showToast(err.message, true);
+      }
+    }
+
+    async function addTaskComment(e) {
+      e.preventDefault();
+      const authorInput = document.getElementById("taskCommentAuthor");
+      const bodyInput = document.getElementById("taskCommentBody");
+      try {
+        await api("/api/comments", "POST", {
+          entity_type: "task",
+          entity_id: TASK_ID,
+          author: authorInput.value.trim() || "Team Member",
+          body: bodyInput.value.trim()
+        });
+        bodyInput.value = "";
+        showToast("Comment added");
+        loadTaskComments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteTaskComment(commentId) {
+      if (!confirm("Delete this comment?")) return;
+      try {
+        await api(`/api/comments/${commentId}`, "DELETE");
+        showToast("Comment deleted");
+        loadTaskComments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function saveTaskEdits(e) {
+      e.preventDefault();
+      try {
+        await api(`/api/tasks/${TASK_ID}`, "PATCH", {
+          title: document.getElementById("editTaskTitle").value,
+          assignee: document.getElementById("editTaskAssignee").value || "Unassigned",
+          priority: document.getElementById("editTaskPriority").value,
+          status: document.getElementById("editTaskStatus").value,
+          description: document.getElementById("editTaskDesc").value
+        });
+        showToast("Task updated");
+        loadTask();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteCurrentTask() {
+      if (!confirm("Delete this task?")) return;
+      try {
+        await api(`/api/tasks/${TASK_ID}`, "DELETE");
+        showToast("Task deleted");
+        window.location.href = currentStoryId ? `/stories/${currentStoryId}` : "/";
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    loadTask();
+  </script>
+</body>
+</html>

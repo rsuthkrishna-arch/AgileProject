@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPIT AgileWorkFlow — Project Details &amp; Stories</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 1.2rem; font-weight: 700; }
+    .brand a { color: var(--text); text-decoration: none; }
+    .breadcrumb {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 0.875rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+    button:hover, .btn:hover { background: var(--surface-alt); }
+    button.primary, .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover, .btn.primary:hover { background: var(--primary-hover); }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    button.danger:hover { background: #fee2e2; }
+    button.sm, .btn.sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .container { max-width: 1120px; margin: 22px auto; padding: 0 20px 64px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-top: 6px; }
+    .card-title a { color: var(--text); text-decoration: none; }
+    .card-title a:hover { color: var(--primary); text-decoration: underline; }
+    .id-link {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+    .id-link:hover { background: #2563eb; color: #ffffff; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .badge.status-Done, .badge.status-Completed { background: #dcfce7; color: #166534; }
+    .badge.status-In\ Progress, .badge.status-In\ Review, .badge.status-Active { background: #dbeafe; color: #1e40af; }
+    .badge.status-Blocked, .badge.status-On\ Hold { background: #fee2e2; color: #991b1b; }
+    .badge.prio-High, .badge.prio-Critical { background: #ffedd5; color: #9a3412; }
+
+    .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+    .form-grid { display: grid; gap: 10px; margin-top: 10px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-row > * { flex: 1 1 140px; }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fafcff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .list-item:hover { border-color: #cbd5e1; }
+    .list-item-main { flex: 1; }
+    .list-item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .comment-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fafcff;
+    }
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .comment-body {
+      margin-top: 5px;
+      font-size: 0.9rem;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      z-index: 50;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1><a href="/">KPIT AgileWorkFlow</a></h1>
+      <nav class="breadcrumb">
+        <span>/</span>
+        <a href="/">Projects</a>
+        <span>/</span>
+        <span id="crumbProject">Project #{{ project_id }}</span>
+      </nav>
+    </div>
+    <div class="toolbar">
+      <a class="btn sm" href="/">← Back to Projects</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="projectHeaderCard" class="card">Loading project details...</section>
+
+    <section class="card">
+      <h3>Edit Project Details</h3>
+      <p class="meta" id="projectStatusRuleHint">Project status can only be set to <strong>Done</strong> once every story in this project is <strong>Done</strong>.</p>
+      <form class="form-grid" onsubmit="saveProjectEdits(event)">
+        <div class="form-row">
+          <input id="editProjName" placeholder="Project Name *" required />
+          <input id="editProjOwner" placeholder="Owner" />
+          <select id="editProjStatus" title="Project Status">
+            <option value="Active">Active</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Completed">Completed</option>
+            <option value="Done">Done</option>
+          </select>
+        </div>
+        <textarea id="editProjDesc" rows="2" placeholder="Project Description"></textarea>
+        <div>
+          <button type="submit" class="primary">Update Project</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>Add User Story</h3>
+      <form class="form-grid" onsubmit="createStory(event)">
+        <div class="form-row">
+          <input name="title" placeholder="User story title *" required />
+          <input name="assignee" placeholder="Assignee" />
+          <input type="number" name="story_points" min="1" step="1" value="1" placeholder="Story Points *" title="Story Points (1, 2, 3, 4, ...)" required />
+          <select name="priority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+            <option>Critical</option>
+          </select>
+        </div>
+        <textarea name="description" rows="2" placeholder="Story details / acceptance criteria"></textarea>
+        <div>
+          <button type="submit" class="primary">+ Add Story</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-top" style="margin-bottom:12px;">
+        <div>
+          <h3>User Stories</h3>
+          <p class="meta">Story points accept normal sequential numbers (1, 2, 3, 4, 5, ...). A story can be <strong>Done</strong> only when all its tasks are <strong>Done</strong>, <strong>Won't Do</strong>, or <strong>Duplicate</strong>, and can be deleted only when it has 0 tasks.</p>
+        </div>
+        <select id="storyStatusFilter" onchange="loadProject()" style="width:auto;">
+          <option value="">All Statuses</option>
+          <option>Backlog</option>
+          <option>In Progress</option>
+          <option>In Review</option>
+          <option>Done</option>
+        </select>
+      </div>
+      <div id="storiesList">Loading stories...</div>
+    </section>
+
+    <section class="card">
+      <div class="card-top" style="margin-bottom:10px;">
+        <div>
+          <h3>Project Comments (<span id="projectCommentCount">0</span>)</h3>
+          <p class="meta">Track updates, decisions, and notes specific to this project.</p>
+        </div>
+      </div>
+      <form class="form-grid" onsubmit="addProjectComment(event)">
+        <div class="form-row">
+          <input id="projectCommentAuthor" placeholder="Your name (default: Team Member)" />
+        </div>
+        <textarea id="projectCommentBody" rows="2" placeholder="Add a comment on this project *" required></textarea>
+        <div>
+          <button type="submit" class="primary">Post Comment</button>
+        </div>
+      </form>
+      <div id="projectCommentsList" style="margin-top:14px;">Loading comments...</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = isError ? "#991b1b" : "#0f172a";
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function api(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+    const PROJECT_ID = {{ project_id }};
+
+    async function loadProject() {
+      try {
+        const statusFilter = document.getElementById("storyStatusFilter").value;
+        const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
+        const data = await api(`/api/projects/${PROJECT_ID}/stories${query}`);
+        renderProject(data.project, data.stories || []);
+        await loadProjectComments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadProjectComments() {
+      const container = document.getElementById("projectCommentsList");
+      const countEl = document.getElementById("projectCommentCount");
+      try {
+        const data = await api(`/api/comments?entity_type=project&entity_id=${PROJECT_ID}`);
+        const comments = data.comments || [];
+        countEl.textContent = String(comments.length);
+        if (!comments.length) {
+          container.innerHTML = `<p class="meta">No comments on this project yet.</p>`;
+          return;
+        }
+        container.innerHTML = comments.map(c => `
+          <div class="comment-item">
+            <div class="comment-header">
+              <span><strong>${escapeHtml(c.author)}</strong> • <span>${escapeHtml(c.created_at)}</span></span>
+              <button class="danger sm" onclick="deleteProjectComment(${c.id})">Delete</button>
+            </div>
+            <div class="comment-body">${escapeHtml(c.body)}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p class="meta">Unable to load comments.</p>`;
+        showToast(err.message, true);
+      }
+    }
+
+    async function addProjectComment(e) {
+      e.preventDefault();
+      const authorInput = document.getElementById("projectCommentAuthor");
+      const bodyInput = document.getElementById("projectCommentBody");
+      try {
+        await api("/api/comments", "POST", {
+          entity_type: "project",
+          entity_id: PROJECT_ID,
+          author: authorInput.value.trim() || "Team Member",
+          body: bodyInput.value.trim()
+        });
+        bodyInput.value = "";
+        showToast("Comment added");
+        loadProjectComments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteProjectComment(commentId) {
+      if (!confirm("Delete this comment?")) return;
+      try {
+        await api(`/api/comments/${commentId}`, "DELETE");
+        showToast("Comment deleted");
+        loadProjectComments();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderProject(project, stories) {
+      document.title = `KPIT AgileWorkFlow — ${project.name}`;
+      document.getElementById("crumbProject").textContent = `Project #${project.id}: ${project.name}`;
+      document.getElementById("projectHeaderCard").innerHTML = `
+        <span class="badge">PROJECT #${project.id}</span>
+        <span class="badge status-${escapeHtml(project.status)}">Status: ${escapeHtml(project.status)}</span>
+        <h2 style="margin-top:6px;">${escapeHtml(project.name)}</h2>
+        <p class="meta">${escapeHtml(project.description || "No description")}</p>
+        <p class="meta">Owner: <strong>${escapeHtml(project.owner)}</strong> • Created: <span>${escapeHtml(project.created_at)}</span></p>
+      `;
+
+      document.getElementById("editProjName").value = project.name;
+      document.getElementById("editProjOwner").value = project.owner;
+      document.getElementById("editProjStatus").value = project.status;
+      document.getElementById("editProjDesc").value = project.description || "";
+
+      const container = document.getElementById("storiesList");
+      if (!stories.length) {
+        container.innerHTML = `<p class="meta">No user stories match this view yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = stories.map(s => `
+        <div class="list-item">
+          <div class="list-item-main">
+            <div>
+              <a class="id-link" href="/stories/${s.id}">Story #${s.id}</a>
+              <span class="badge status-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span>
+              <span class="badge prio-${escapeHtml(s.priority)}">${escapeHtml(s.priority)}</span>
+              <span class="badge">${s.story_points} pts</span>
+              <span class="badge">Tasks: ${s.task_count ?? 0}</span>
+            </div>
+            <div class="card-title">
+              <a href="/stories/${s.id}">${escapeHtml(s.title)}</a>
+            </div>
+            <div class="meta">
+              <span>Assignee: <strong>${escapeHtml(s.assignee)}</strong></span>
+              <span>•</span>
+              <span>${escapeHtml(s.description || "No details")}</span>
+            </div>
+          </div>
+          <div class="list-item-actions">
+            <a class="btn sm" href="/stories/${s.id}">Open Story →</a>
+            <select style="width:auto;" onchange="updateStoryStatus(${s.id}, this, '${escapeHtml(s.status)}')">
+              ${["Backlog", "In Progress", "In Review", "Done"].map(st =>
+                `<option ${s.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+            <button
+              class="danger sm"
+              onclick="deleteStory(${s.id}, ${s.task_count ?? 0})"
+              ${(s.task_count ?? 0) > 0 ? 'title="Delete all tasks in this story first"' : ''}
+            >Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveProjectEdits(e) {
+      e.preventDefault();
+      try {
+        await api(`/api/projects/${PROJECT_ID}`, "PATCH", {
+          name: document.getElementById("editProjName").value,
+          owner: document.getElementById("editProjOwner").value || "Team Lead",
+          status: document.getElementById("editProjStatus").value,
+          description: document.getElementById("editProjDesc").value
+        });
+        showToast("Project updated");
+        loadProject();
+      } catch (err) {
+        showToast(err.message, true);
+        loadProject();
+      }
+    }
+
+    async function createStory(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await api("/api/stories", "POST", {
+          project_id: PROJECT_ID,
+          title: fd.get("title"),
+          assignee: fd.get("assignee") || "Unassigned",
+          story_points: Number(fd.get("story_points") || 1),
+          priority: fd.get("priority") || "Medium",
+          description: fd.get("description") || ""
+        });
+        e.target.reset();
+        showToast("User story created");
+        loadProject();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function updateStoryStatus(storyId, selectEl, prevStatus) {
+      try {
+        await api(`/api/stories/${storyId}`, "PATCH", { status: selectEl.value });
+        showToast("Story status updated");
+        loadProject();
+      } catch (err) {
+        selectEl.value = prevStatus;
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteStory(storyId, taskCount) {
+      if (taskCount > 0) {
+        showToast("Cannot delete story while it has tasks. Delete all tasks first.", true);
+        return;
+      }
+      if (!confirm("Delete this user story?")) return;
+      try {
+        await api(`/api/stories/${storyId}`, "DELETE");
+        showToast("User story deleted");
+        loadProject();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    loadProject();
+  </script>
+</body>
+</html>
